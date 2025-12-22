@@ -31,12 +31,18 @@ public class GettingStartedApplication {
         try (Connection connection = dataSource.getConnection()) {
             final var statement = connection.createStatement();
             statement.executeUpdate("CREATE TABLE IF NOT EXISTS table_timestamp_and_random_string (tick timestamp, random_string varchar(50))");
-            statement.executeUpdate("INSERT INTO table_timestamp_and_random_string VALUES (now(), '" + getRandomString() + "')");
+            String random = getRandomString();
+            statement.executeUpdate("INSERT INTO table_timestamp_and_random_string VALUES (now(), '" + random + "')");
+    
+            System.out.println("Inserted into DB: " + random);  // <-- This prints to Railway logs
     
             final var resultSet = statement.executeQuery("SELECT tick, random_string FROM table_timestamp_and_random_string");
             final var output = new ArrayList<>();
             while (resultSet.next()) {
-                output.add("Read from DB: " + resultSet.getTimestamp("tick") + ", Random: " + resultSet.getString("random_string"));
+                String tick = resultSet.getTimestamp("tick").toString();
+                String randomString = resultSet.getString("random_string");
+                output.add("Read from DB: " + tick + ", Random: " + randomString);
+                System.out.println("Read from DB: " + tick + ", Random: " + randomString);  // <-- Logs to Railway
             }
     
             model.put("records", output);
@@ -47,6 +53,7 @@ public class GettingStartedApplication {
             return "error";
         }
     }
+    
     
     private String getRandomString() {
       int length = 10; // length of the random string
